@@ -224,4 +224,5 @@ Keep audit validation and verdict policy in browser-safe `src/lib/veriedit` modu
 
 ## License
 
-No license file is currently included. Add an explicit license before offering the repository for third-party reuse; documentation does not grant a license.
+
+Distributed under the MIT License. See [`LICENSE`](./LICENSE) for more information.
