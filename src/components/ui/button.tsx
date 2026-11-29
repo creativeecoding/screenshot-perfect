@@ -9,6 +9,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        audit: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm font-semibold",
+        segment:
+          "text-muted-foreground hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-foreground data-[active=true]:shadow-sm",
+        preset:
+          "h-auto w-full justify-start whitespace-normal border border-border bg-card text-card-foreground hover:bg-accent data-[active=true]:border-primary/60 data-[active=true]:bg-primary/5",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:

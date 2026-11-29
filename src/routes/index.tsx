@@ -1,23 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Workspace } from "@/components/veriedit/workspace";
+import { initialPreset } from "@/lib/veriedit/presets";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "VeriEdit — Visual QA Workspace" },
+      {
+        name: "description",
+        content:
+          "Audit AI-edited images with visual assertions, before-and-after comparisons, drift detection, and release-ready JSON reports.",
+      },
+      { property: "og:title", content: "VeriEdit — Visual QA Workspace" },
+      {
+        property: "og:description",
+        content:
+          "Automated visual regression testing for product images. Compare edits, inspect unintended changes, and verify every release.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  if (!initialPreset)
+    return <div className="p-8 text-muted-foreground">No audit presets available.</div>;
+  return <Workspace initial={initialPreset} />;
 }
