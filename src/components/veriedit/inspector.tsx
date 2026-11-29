@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { PixelDiff } from "./pixel-diff";
 import {
   ArrowLeftRight,
   Columns2,
@@ -14,6 +15,7 @@ import {
   Image,
   CircleHelp,
   ChevronRight,
+  Contrast,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -83,7 +85,10 @@ export function Inspector({
   auditId: string;
   elapsed: string;
 }) {
-  const [view, setView] = useState<"split" | "side" | "drift">("split");
+  const [view, setView] = useState<"split" | "side" | "drift" | "pixel">("split");
+  const [sensitivity, setSensitivity] = useState(80);
+  const [changedPct, setChangedPct] = useState<number | null>(null);
+  const onStats = useCallback((p: number | null) => setChangedPct(p), []);
   const [split, setSplit] = useState(50);
   const [showBoxes, setShowBoxes] = useState(true);
   const [zoom, setZoom] = useState(false);
@@ -204,6 +209,16 @@ export function Inspector({
             Drift map
             {drift.length > 0 && <span className="font-mono text-warning">{drift.length}</span>}
           </Button>
+          <Button
+            variant="segment"
+            role="tab"
+            aria-selected={view === "pixel"}
+            data-active={view === "pixel"}
+            onClick={() => setView("pixel")}
+          >
+            <Contrast />
+            Pixel diff
+          </Button>
         </div>
         <div className="inspector-tools">
           <Button
@@ -232,7 +247,15 @@ export function Inspector({
       >
         {before && after ? (
           <div className="scene-content">
-            {view === "side" ? (
+            {view === "pixel" ? (
+              <>
+                <PixelDiff before={before} after={after} sensitivity={sensitivity} onStats={onStats} />
+                <span className="image-label label-after">
+                  PIXEL DIFF{changedPct !== null ? ` · ${changedPct.toFixed(1)}% changed` : ""}
+                </span>
+                {showBoxes && drift.length > 0 && <DriftOverlay regions={drift} image={after} />}
+              </>
+            ) : view === "side" ? (
               <div className="side-by-side">
                 <div className="side-image">
                   <img src={before.url} alt="Original image before edit" />
@@ -332,6 +355,28 @@ export function Inspector({
         )}
       </div>
       <div className="image-footer">
+        {view === "pixel" && before && after && (
+          <div className="diff-controls">
+            <label className="flex items-center gap-2">
+              <span>Sensitivity</span>
+              <input
+                type="range"
+                min={1}
+                max={100}
+                value={sensitivity}
+                aria-label="Pixel diff sensitivity"
+                onChange={(e) => setSensitivity(Number(e.target.value))}
+              />
+              <span className="font-mono">{sensitivity}</span>
+            </label>
+            <span className="diff-legend">
+              <i style={{ background: "#ff00ff" }} />
+              brighter
+              <i style={{ background: "#00ffff" }} />
+              darker
+            </span>
+          </div>
+        )}
         <label>
           <Switch
             aria-label="Show drift bounding boxes"

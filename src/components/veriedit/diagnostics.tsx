@@ -11,10 +11,12 @@ import {
   Fingerprint,
   Trees,
   Sparkles,
+  Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { pillars, type Audit } from "@/lib/veriedit/audit";
+import { buildFixPrompt } from "@/lib/veriedit/summary";
 const pillarIcons = {
   target: Crosshair,
   subject: Fingerprint,
@@ -25,11 +27,23 @@ export function Diagnostics({
   audit,
   tolerance,
   report,
+  instruction,
 }: {
   audit: Audit | null;
   tolerance: number;
   report: object | null;
+  instruction: string;
 }) {
+  const fixPrompt = audit ? buildFixPrompt(audit, tolerance, instruction) : null;
+  async function copyFix() {
+    if (!fixPrompt) return;
+    try {
+      await navigator.clipboard.writeText(fixPrompt);
+      toast.success("Fix prompt copied");
+    } catch {
+      toast.error("Clipboard access denied.");
+    }
+  }
   const [tab, setTab] = useState<"visual" | "json">("visual");
   const [copied, setCopied] = useState(false);
   const json = JSON.stringify(report, null, 2);
@@ -118,6 +132,20 @@ export function Diagnostics({
               );
             })}
           </div>
+          {fixPrompt && (
+            <div className="fix-card" data-testid="fix-prompt">
+              <div className="fix-card-head">
+                <span className="flex items-center gap-1.5">
+                  <Wand2 size={13} className="text-primary" />
+                  Suggested Fix Prompt
+                </span>
+                <Button variant="ghost" size="icon" aria-label="Copy fix prompt" title="Copy fix prompt" onClick={copyFix}>
+                  <Copy />
+                </Button>
+              </div>
+              <pre>{fixPrompt}</pre>
+            </div>
+          )}
           <div className="checklist-title">
             Generated unit tests
             <span className="checklist-count">

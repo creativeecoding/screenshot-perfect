@@ -11,6 +11,7 @@ import {
   CircleDot,
   ShieldCheck,
   Check,
+  ClipboardCopy,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import { Diagnostics } from "./diagnostics";
 import { Settings, type ApiSettings } from "./settings";
 import { getVerdict, type Audit, type Preset } from "@/lib/veriedit/audit";
 import { toVisionImage, type ImageInput } from "@/lib/veriedit/images";
+import { buildMarkdownSummary } from "@/lib/veriedit/summary";
 import { runLiveAudit } from "@/lib/veriedit/live.functions";
 
 function ScanMark() {
@@ -177,6 +179,17 @@ export function Workspace({ initial }: { initial: Preset }) {
       setLoading(false);
     }
   }
+  async function copyMarkdown() {
+    if (!audit) return;
+    try {
+      await navigator.clipboard.writeText(
+        buildMarkdownSummary(audit, tolerance, auditedInstruction, auditId),
+      );
+      toast.success("Markdown summary copied");
+    } catch {
+      toast.error("Clipboard access denied.");
+    }
+  }
   function exportReport() {
     if (!report) return;
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
@@ -232,6 +245,16 @@ export function Workspace({ initial }: { initial: Preset }) {
             <KeyRound />
             <span className="settings-text">API Settings</span>
             {settings.key && <Check className="text-success" />}
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={!audit || loading}
+            onClick={() => void copyMarkdown()}
+            title="Copy Markdown summary"
+            aria-label="Copy MD"
+          >
+            <ClipboardCopy />
+            <span className="export-label">Copy MD</span>
           </Button>
           <Button
             variant="outline"
@@ -305,7 +328,12 @@ export function Workspace({ initial }: { initial: Preset }) {
           auditId={auditId}
           elapsed={elapsed}
         />
-        <Diagnostics audit={audit} tolerance={tolerance} report={report} />
+        <Diagnostics
+          audit={audit}
+          tolerance={tolerance}
+          report={report}
+          instruction={auditedInstruction}
+        />
       </main>
       <footer className="bottom-bar">
         <span>

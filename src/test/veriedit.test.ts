@@ -55,3 +55,23 @@ describe("metric score colors", () => {
   });
   it("is red below 70", () => expect(scoreStatus(69)).toBe("danger"));
 });
+
+import { buildFixPrompt, buildMarkdownSummary } from "@/lib/veriedit/summary";
+describe("summary helpers", () => {
+  it("fix prompt only for flagged audits", () => {
+    for (const p of presets) {
+      const fix = buildFixPrompt(p.audit, 75, p.instruction);
+      if (getVerdict(p.audit, 75) === "APPROVED") expect(fix).toBeNull();
+      else {
+        expect(fix).toContain(p.instruction);
+        p.audit.drift_regions.forEach((r) => expect(fix).toContain(r.label.toLowerCase()));
+      }
+    }
+  });
+  it("markdown summary includes verdict and tolerance", () => {
+    const p = presets[0]!;
+    const md = buildMarkdownSummary(p.audit, 75, p.instruction, "ve_x");
+    expect(md).toContain(getVerdict(p.audit, 75));
+    expect(md).toContain("**Tolerance:** 75%");
+  });
+});

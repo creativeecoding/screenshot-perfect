@@ -31,7 +31,8 @@ VLM results are probabilistic visual judgments, not pixel-perfect measurements o
 - **Split Slider:** drag the divider to compare original and edited content.
 - **Side by side:** inspect both complete images without cropping.
 - **Drift Map:** inspect detected regions on the edited image.
-- **Show drift bounding boxes:** toggle overlays across all three views; split-view boxes are clipped to the visible AFTER portion.
+- **Pixel Diff:** a client-side RGB pixel difference heatmap computed on an offscreen canvas—changed pixels glow magenta (brighter) or cyan (darker) over a dimmed grayscale base, with an adjustable sensitivity slider. Works locally for demo presets and uploads.
+- **Show drift bounding boxes:** toggle overlays across all views; split-view boxes are clipped to the visible AFTER portion.
 - Expand generated assertion rows to inspect reasoning, expected outcomes, and pass/fail observations. These are VLM-generated checks, not executable test files.
 - Dark and light themes share the same three-zone audit workspace.
 
@@ -50,6 +51,9 @@ The edit accuracy score is displayed separately; the verdict uses the rules abov
 ### CI/CD report export
 
 Download the current audit as formatted JSON using **Export JSON**. Reports include the instruction, scores, assertions, drift coordinates, tolerance, and verdict—but no provider key or image bytes. The app supplies a downloadable artifact; it does not currently include a CLI, automatic pipeline integration, or a hosted CI audit endpoint.
+
+- **Copy MD** copies a formatted Markdown summary table (verdict, edit accuracy, scene invariance, all four pillar scores, tolerance, and flagged drift items) ready to paste into a pull request or Slack thread.
+- **Suggested Fix Prompt:** when the verdict is `NEEDS REVIEW` or `REJECTED`, the Assertion Breakdown panel shows a copyable corrective prompt that combines the original instruction with explicit preservation constraints derived from failed assertions and drift labels.
 
 ## Four diagnostic pillars
 
