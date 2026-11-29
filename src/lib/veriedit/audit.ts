@@ -87,3 +87,8 @@ export function makeReport(audit: Audit, tolerance: number, instruction: string,
     ...audit,
   };
 }
+export type ScoreStatus = "success" | "warning" | "danger";
+/** Color a single score by its own value: >=85 success, 70-84 warning, <70 danger. */
+export function scoreStatus(score: number): ScoreStatus {
+  return score >= 85 ? "success" : score >= 70 ? "warning" : "danger";
+}

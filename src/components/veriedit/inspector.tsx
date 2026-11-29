@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { getVerdict, type Audit, type Verdict } from "@/lib/veriedit/audit";
+import { getVerdict, scoreStatus, type Audit, type Verdict } from "@/lib/veriedit/audit";
 import type { ImageInput } from "@/lib/veriedit/images";
 
 export function VerdictBadge({ verdict }: { verdict: Verdict }) {
@@ -28,6 +28,40 @@ export function VerdictBadge({ verdict }: { verdict: Verdict }) {
       <Icon />
       {verdict}
     </span>
+  );
+}
+type DriftRegion = Audit["drift_regions"][number];
+function DriftOverlay({
+  regions,
+  image,
+  clipPath,
+}: {
+  regions: DriftRegion[];
+  image: ImageInput;
+  clipPath?: string;
+}) {
+  const sx = image.width / 1000,
+    sy = image.height / 1000;
+  return (
+    <svg
+      className="box-overlay"
+      viewBox={`0 0 ${image.width} ${image.height}`}
+      preserveAspectRatio="xMidYMid meet"
+      style={clipPath ? { clipPath } : undefined}
+      aria-label="Detected drift regions"
+    >
+      {regions.map((r, i) => (
+        <rect
+          key={i}
+          className={`drift-box ${r.severity === "critical" ? "critical" : ""}`}
+          x={r.box_2d[1] * sx}
+          y={r.box_2d[0] * sy}
+          width={(r.box_2d[3] - r.box_2d[1]) * sx}
+          height={(r.box_2d[2] - r.box_2d[0]) * sy}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
   );
 }
 export function Inspector({
@@ -115,7 +149,9 @@ export function Inspector({
             Edit accuracy
             <CircleHelp size={10} />
           </div>
-          <div className="metric-score status-success">
+          <div
+            className={`metric-score status-${audit ? scoreStatus(audit.edit_accuracy_score) : "success"}`}
+          >
             {audit?.edit_accuracy_score ?? "—"}
             <small>%</small>
           </div>
@@ -126,7 +162,9 @@ export function Inspector({
             Scene invariance
             <CircleHelp size={10} />
           </div>
-          <div className={`metric-score status-${status}`}>
+          <div
+            className={`metric-score status-${audit ? scoreStatus(audit.scene_invariance_score) : "success"}`}
+          >
             {audit?.scene_invariance_score ?? "—"}
             <small>%</small>
           </div>
@@ -203,6 +241,7 @@ export function Inspector({
                 <div className="side-image">
                   <img src={after.url} alt="Edited image after edit" />
                   <span className="image-label label-after">AFTER</span>
+                  {showBoxes && drift.length > 0 && <DriftOverlay regions={drift} image={after} />}
                 </div>
               </div>
             ) : (
@@ -216,6 +255,13 @@ export function Inspector({
                       alt="Original image before edit"
                       style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
                     />
+                    {showBoxes && drift.length > 0 && (
+                      <DriftOverlay
+                        regions={drift}
+                        image={after}
+                        clipPath={`inset(0 0 0 ${split}%)`}
+                      />
+                    )}
                     <span className="image-label label-before">BEFORE</span>
                     <span className="image-label label-after">AFTER</span>
                     <input
@@ -239,23 +285,7 @@ export function Inspector({
                     <span className="image-label label-after">AFTER · DRIFT MAP</span>
                     {showBoxes && (
                       <>
-                        <svg
-                          className="box-overlay"
-                          viewBox="0 0 1000 1000"
-                          preserveAspectRatio="none"
-                          aria-label="Detected drift regions"
-                        >
-                          {drift.map((r, i) => (
-                            <rect
-                              key={i}
-                              className={`drift-box ${r.severity === "critical" ? "critical" : ""}`}
-                              x={r.box_2d[1]}
-                              y={r.box_2d[0]}
-                              width={r.box_2d[3] - r.box_2d[1]}
-                              height={r.box_2d[2] - r.box_2d[0]}
-                            />
-                          ))}
-                        </svg>
+                        <DriftOverlay regions={drift} image={after} />
                         {drift.map((r, i) => (
                           <span
                             key={i}

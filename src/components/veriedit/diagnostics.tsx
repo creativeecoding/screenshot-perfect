@@ -145,7 +145,19 @@ export function Diagnostics({
                   </div>
                   <ChevronRight className="assertion-chevron" />
                 </summary>
-                <div className="assertion-reason">{a.reasoning}</div>
+                <div className="assertion-body">
+                  <div className="assertion-reason">
+                    <p>{a.reasoning}</p>
+                    <dl className="assertion-facts">
+                      <dt>Expected</dt>
+                      <dd>{a.expected}</dd>
+                      <dt>Observed</dt>
+                      <dd className={a.actual_pass ? "status-success" : "status-danger"}>
+                        {a.actual_pass ? "Matches expectation" : "Does not match expectation"}
+                      </dd>
+                    </dl>
+                  </div>
+                </div>
               </details>
             )) ?? <p className="text-xs text-muted-foreground py-5">Awaiting visual audit</p>}
           </div>

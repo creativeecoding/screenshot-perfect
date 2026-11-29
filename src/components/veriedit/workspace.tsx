@@ -113,6 +113,7 @@ export function Workspace({ initial }: { initial: Preset }) {
       setInstruction(selected.instruction);
       setAuditedInstruction(selected.instruction);
     } else {
+      setInstruction("");
       setLiveAudit(null);
     }
   }

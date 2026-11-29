@@ -46,3 +46,12 @@ describe("VeriEdit release policy", () => {
     for (const p of presets) expect(auditSchema.safeParse(p.audit).success).toBe(true);
   });
 });
+import { scoreStatus } from "@/lib/veriedit/audit";
+describe("metric score colors", () => {
+  it("is green at 85 and above", () => expect(scoreStatus(85)).toBe("success"));
+  it("is amber from 70 to 84", () => {
+    expect(scoreStatus(70)).toBe("warning");
+    expect(scoreStatus(84)).toBe("warning");
+  });
+  it("is red below 70", () => expect(scoreStatus(69)).toBe("danger"));
+});
