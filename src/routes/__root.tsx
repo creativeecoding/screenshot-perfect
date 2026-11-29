@@ -75,24 +75,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Page-specific metadata belongs on leaf routes; the root supplies document defaults only.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "VeriEdit — Visual Regression QA" },
-      {
-        name: "description",
-        content:
-          "Automated visual quality assurance for AI-edited product images and creative assets.",
-      },
       { name: "author", content: "VeriEdit" },
-      { property: "og:title", content: "VeriEdit — Visual Regression QA" },
-      {
-        property: "og:description",
-        content: "Validate image edits, detect collateral drift, and release with confidence.",
-      },
+      { property: "og:site_name", content: "VeriEdit" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

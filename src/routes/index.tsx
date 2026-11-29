@@ -5,21 +5,26 @@ import { initialPreset } from "@/lib/veriedit/presets";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "VeriEdit — Visual QA Workspace" },
+      { title: "VeriEdit — Visual Regression QA for AI-Edited Images" },
       {
         name: "description",
         content:
-          "Audit AI-edited images with visual assertions, before-and-after comparisons, drift detection, and release-ready JSON reports.",
+          "Automated visual regression QA for AI-edited images. Verify requested edits, detect collateral drift with VLM-driven assertions, and export CI/CD JSON reports.",
       },
-      { property: "og:title", content: "VeriEdit — Visual QA Workspace" },
+      {
+        property: "og:title",
+        content: "VeriEdit — Visual Regression QA for AI-Edited Images",
+      },
       {
         property: "og:description",
         content:
-          "Automated visual regression testing for product images. Compare edits, inspect unintended changes, and verify every release.",
+          "Verify AI image edits with Gemini or OpenAI, inspect collateral drift in interactive comparisons, and export structured visual QA verdicts.",
       },
+      { property: "og:url", content: "/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "/" }],
   }),
   component: Index,
 });
